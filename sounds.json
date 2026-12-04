@@ -1,0 +1,38 @@
+{
+  "sounds": [
+    {
+      "id": "pluie_reelle",
+      "category": "rain",
+      "name": "Pluie enregistrée (MP3)",
+      "desc": "Fichier MP3 déposé dans le dossier /audio de votre dépôt GitHub",
+      "defaultVol": 70,
+      "emoji": "🌧️",
+      "url": "./audio/pluie.mp3"
+    },
+    {
+      "id": "oiseaux_foret",
+      "category": "custom",
+      "name": "Chants d'oiseaux",
+      "desc": "Exemple avec une URL directe (Freesound preview-hq-mp3, etc.)",
+      "defaultVol": 55,
+      "emoji": "🐦",
+      "url": "https://cdn.freesound.org/previews/531/531947_11861866-hq.mp3"
+    },
+    {
+      "id": "zen",
+      "name": "Harmonie Zen (Renommé)",
+      "defaultVol": 35,
+      "enabled": true
+    }
+  ],
+  "presets": {
+    "matin_foret": {
+      "icon": "🌅",
+      "label": "Matin en forêt",
+      "sounds": {
+        "oiseaux_foret": 65,
+        "rain_leaves": 40
+      }
+    }
+  }
+}

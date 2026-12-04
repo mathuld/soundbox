@@ -198,26 +198,12 @@
                 <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ambiances rapides</h2>
                 <span id="status-toast" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300"></span>
             </div>
-            <div class="flex flex-wrap gap-2.5">
-                <button data-preset="fenetre" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-sky-500/40 text-sm text-slate-200 transition-all active:scale-95">
-                    <span>🪟</span> Pluie à la fenêtre
-                </button>
-                <button data-preset="tente" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-teal-500/40 text-sm text-slate-200 transition-all active:scale-95">
-                    <span>⛺</span> Sous la tente
-                </button>
-                <button data-preset="foret" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-emerald-500/40 text-sm text-slate-200 transition-all active:scale-95">
-                    <span>🌿</span> Forêt après l'averse
-                </button>
-                <button data-preset="orage" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-indigo-500/40 text-sm text-slate-200 transition-all active:scale-95">
-                    <span>⛈️</span> Orage lointain
-                </button>
-                <button data-preset="chalet" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-sm text-slate-200 transition-all active:scale-95">
-                    <span>🔥</span> Chalet au coin du feu
-                </button>
+            <div id="presets-container" class="flex flex-wrap gap-2.5">
+                <!-- Générés dynamiquement depuis PRESETS (+ sounds.json) -->
             </div>
         </section>
 
-        <!-- Grilles des 10 sons organisées en 2 sections -->
+        <!-- Grilles des sons organisées par sections -->
         <main class="space-y-8 mb-10">
             <!-- Section 1 : Variétés de pluie -->
             <section>
@@ -241,11 +227,29 @@
                     <!-- Autres cartes générées dynamiquement -->
                 </div>
             </section>
+
+            <!-- Section 3 : Sons personnalisés (chargés via sounds.json) -->
+            <section id="custom-section" class="hidden">
+                <div class="flex items-center gap-2.5 mb-3.5 px-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-amber-300/90">Sons personnalisés</h2>
+                    <span class="text-xs text-slate-500 hidden sm:inline">— Chargés depuis sounds.json</span>
+                </div>
+                <div id="custom-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Cartes personnalisées générées dynamiquement -->
+                </div>
+            </section>
         </main>
 
         <!-- Pied de page -->
-        <footer class="mt-auto text-center text-xs text-slate-500 py-4 border-t border-white/5">
-            <p>100% autonome • Généré localement via Web Audio API sans aucun fichier audio externe.</p>
+        <footer class="mt-auto text-center text-xs text-slate-500 py-4 border-t border-white/5 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p id="footer-status">100% autonome • Web Audio API + configuration <code class="text-slate-400">sounds.json</code></p>
+            <button id="btn-download-json" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/70 hover:bg-slate-800 border border-white/10 text-slate-300 hover:text-emerald-300 transition-colors cursor-pointer">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                </svg>
+                <span>Télécharger modèle sounds.json</span>
+            </button>
         </footer>
 
     </div>
@@ -253,12 +257,15 @@
     <script>
         /**
          * ============================================================================
-         * MOTEUR AUDIO PROCÉDURAL (WEB AUDIO API)
+         * MOTEUR AUDIO PROCÉDURAL (WEB AUDIO API) + LECTEUR AUDIO JSON
          * ============================================================================
-         * Génère 10 sons d'ambiance réalistes et spatialisés en temps réel.
+         * Génère 10 sons en temps réel et charge optionnellement ./sounds.json
+         * pour ajouter ou modifier des sons (fichiers MP3/OGG/WAV locaux ou distants).
          */
 
-        const SOUND_DEFINITIONS = [
+        const DEFAULT_AUDIO_ICON = `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>`;
+
+        let SOUND_DEFINITIONS = [
             // --- 4 VARIÉTÉS DE PLUIE ---
             {
                 id: 'rain_window',
@@ -353,24 +360,29 @@
             }
         ];
 
-        const PRESETS = {
+        let PRESETS = {
             fenetre: {
+                icon: "🪟",
                 label: "Pluie à la fenêtre",
                 sounds: { rain_window: 75, wind: 25, fire: 40 }
             },
             tente: {
+                icon: "⛺",
                 label: "Sous la tente",
                 sounds: { rain_tent: 80, wind: 35, thunder: 40 }
             },
             foret: {
+                icon: "🌿",
                 label: "Forêt après l'averse",
                 sounds: { rain_leaves: 70, water_drops: 55, crickets: 30 }
             },
             orage: {
+                icon: "⛈️",
                 label: "Orage lointain",
                 sounds: { rain_window: 60, rain_tent: 45, thunder: 75 }
             },
             chalet: {
+                icon: "🔥",
                 label: "Chalet au coin du feu",
                 sounds: { fire: 80, rain_window: 50, wind: 25 }
             }
@@ -382,18 +394,51 @@
                 this.masterGain = null;
                 this.buffers = {};
                 this.channels = {};
+                this.audioElements = {}; // Lecteurs HTML5 Audio pour les URLs de sounds.json
                 this.isPlaying = false;
                 this.masterVolume = 0.8;
                 this.fadeMultiplier = 1.0;
 
                 // État de chaque son
                 this.state = {};
+                this.syncStateWithDefinitions();
+            }
+
+            /**
+             * Synchronise l'état interne avec SOUND_DEFINITIONS (utile après chargement de sounds.json)
+             */
+            syncStateWithDefinitions() {
+                const newState = {};
                 SOUND_DEFINITIONS.forEach(s => {
-                    this.state[s.id] = {
-                        active: false,
-                        volume: s.defaultVol / 100
+                    newState[s.id] = {
+                        active: this.state[s.id] ? this.state[s.id].active : false,
+                        volume: (s.defaultVol ?? 65) / 100,
+                        url: s.url || null
                     };
                 });
+                this.state = newState;
+            }
+
+            /**
+             * Crée ou récupère le lecteur HTML5 Audio pour un son basé sur une URL
+             */
+            getOrCreateAudioElement(id, url) {
+                if (this.audioElements[id] && this.audioElements[id].datasetUrl === url) {
+                    return this.audioElements[id];
+                }
+                const audio = new Audio(url);
+                audio.loop = true;
+                audio.preload = 'none';
+                audio.datasetUrl = url;
+                audio.addEventListener('error', () => {
+                    showToast(`Erreur de chargement audio : ${id}`);
+                    if (this.state[id]) {
+                        this.state[id].active = false;
+                        syncUI();
+                    }
+                });
+                this.audioElements[id] = audio;
+                return audio;
             }
 
             /**
@@ -992,22 +1037,46 @@
             }
 
             /**
-             * Met à jour les volumes avec transition douce (sans clic)
+             * Met à jour les volumes avec transition douce (synthétiseurs + fichiers audio)
              */
             updateAudioParams() {
-                if (!this.ctx) return;
-                const now = this.ctx.currentTime;
+                // 1. Mise à jour des synthétiseurs Web Audio API
+                if (this.ctx) {
+                    const now = this.ctx.currentTime;
+                    const targetMaster = this.isPlaying ? (this.masterVolume * this.fadeMultiplier) : 0;
+                    this.masterGain.gain.setTargetAtTime(targetMaster, now, 0.08);
 
-                // Volume principal
-                const targetMaster = this.isPlaying ? (this.masterVolume * this.fadeMultiplier) : 0;
-                this.masterGain.gain.setTargetAtTime(targetMaster, now, 0.08);
-
-                // Volumes individuels
-                Object.keys(this.state).forEach(id => {
-                    const ch = this.channels[id];
-                    if (ch) {
-                        const target = this.state[id].active ? this.state[id].volume : 0;
+                    Object.keys(this.channels).forEach(id => {
+                        const ch = this.channels[id];
+                        const st = this.state[id];
+                        // Si un son intégré a été remplacé par une URL dans sounds.json, on coupe le synthé
+                        const isSynthActive = st && st.active && !st.url;
+                        const target = isSynthActive ? st.volume : 0;
                         ch.gain.gain.setTargetAtTime(target, now, 0.08);
+                    });
+                }
+
+                // 2. Mise à jour des sons externes (MP3/OGG/WAV chargés via sounds.json)
+                Object.keys(this.state).forEach(id => {
+                    const st = this.state[id];
+                    if (!st.url) return;
+
+                    const shouldPlay = this.isPlaying && st.active;
+                    if (shouldPlay) {
+                        const audio = this.getOrCreateAudioElement(id, st.url);
+                        const vol = Math.max(0, Math.min(1, st.volume * this.masterVolume * this.fadeMultiplier));
+                        audio.volume = vol;
+                        if (audio.paused) {
+                            audio.play().catch(() => {
+                                // Lecture bloquée ou ressource inaccessible
+                            });
+                        }
+                    } else if (this.audioElements[id]) {
+                        const audio = this.audioElements[id];
+                        audio.volume = 0;
+                        if (!audio.paused) {
+                            audio.pause();
+                        }
                     }
                 });
             }
@@ -1015,10 +1084,11 @@
             setPlaying(play) {
                 if (play) {
                     this.init();
-                    // Si aucun son n'est actif au clic sur Lecture, activer les gouttes sur la vitre
+                    // Si aucun son n'est actif au clic sur Lecture, activer le premier son disponible
                     const anyActive = Object.values(this.state).some(s => s.active);
-                    if (!anyActive) {
-                        this.state.rain_window.active = true;
+                    if (!anyActive && SOUND_DEFINITIONS.length > 0) {
+                        const firstId = this.state.rain_window ? 'rain_window' : SOUND_DEFINITIONS[0].id;
+                        this.state[firstId].active = true;
                     }
                 }
                 this.isPlaying = play;
@@ -1091,6 +1161,11 @@
         // Éléments DOM
         const rainGridEl = document.getElementById('rain-grid');
         const otherGridEl = document.getElementById('other-grid');
+        const customSectionEl = document.getElementById('custom-section');
+        const customGridEl = document.getElementById('custom-grid');
+        const presetsContainerEl = document.getElementById('presets-container');
+        const footerStatusEl = document.getElementById('footer-status');
+        const btnDownloadJson = document.getElementById('btn-download-json');
         const btnMasterPlay = document.getElementById('btn-master-play');
         const iconPlay = document.getElementById('icon-play');
         const iconPause = document.getElementById('icon-pause');
@@ -1104,52 +1179,86 @@
         // Variables du minuteur
         let timerInterval = null;
         let timerRemainingSec = 0;
+        let toastTimeout = null;
 
         /**
-         * Affiche une notification discrète
+         * Affiche une notification discrète temporaire dans l'interface
          */
-        function showToast(msg) {
-            statusToast.textContent = msg;
+        function showToast(message) {
+            if (!statusToast) return;
+            statusToast.textContent = message;
             statusToast.classList.remove('opacity-0');
-            clearTimeout(statusToast._timeout);
-            statusToast._timeout = setTimeout(() => {
+            statusToast.classList.add('opacity-100');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                statusToast.classList.remove('opacity-100');
                 statusToast.classList.add('opacity-0');
-            }, 2500);
+            }, 3000);
         }
 
         /**
-         * Génère les 10 cartes de sons réparties dans leurs deux sections
+         * Génère les boutons d'ambiances rapides (Presets)
+         */
+        function renderPresets() {
+            presetsContainerEl.innerHTML = '';
+            Object.entries(PRESETS).forEach(([key, preset]) => {
+                const btn = document.createElement('button');
+                btn.dataset.preset = key;
+                btn.className = 'preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-emerald-500/40 text-sm text-slate-200 transition-all active:scale-95 cursor-pointer';
+                btn.innerHTML = `<span>${preset.icon || '✨'}</span> ${preset.label}`;
+                btn.addEventListener('click', () => {
+                    engine.applyPreset(key);
+                    syncUI();
+                    showToast(`Ambiance : ${preset.label}`);
+                });
+                presetsContainerEl.appendChild(btn);
+            });
+        }
+
+        /**
+         * Génère les cartes de sons réparties dans leurs sections
          */
         function renderCards() {
             rainGridEl.innerHTML = '';
             otherGridEl.innerHTML = '';
+            customGridEl.innerHTML = '';
+            let hasCustom = false;
 
             SOUND_DEFINITIONS.forEach(sound => {
                 const card = document.createElement('div');
                 card.id = `card-${sound.id}`;
                 card.className = 'card-inactive relative rounded-2xl border p-5 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between gap-4 backdrop-blur-md';
 
+                const iconHtml = sound.emoji
+                    ? `<span class="text-2xl leading-none">${sound.emoji}</span>`
+                    : (sound.icon || DEFAULT_AUDIO_ICON);
+
+                const sourceBadge = sound.url
+                    ? `<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/20">Audio</span>`
+                    : '';
+
                 card.innerHTML = `
                     <div class="flex items-start justify-between gap-3">
-                        <div class="p-3 rounded-xl bg-slate-800/70 ${sound.color} transition-transform duration-300 icon-box">
-                            ${sound.icon}
+                        <div class="p-3 rounded-xl bg-slate-800/70 ${sound.color || 'text-amber-400'} transition-transform duration-300 icon-box flex items-center justify-center min-w-[52px] min-h-[52px]">
+                            ${iconHtml}
                         </div>
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-2">
+                            ${sourceBadge}
                             <span class="status-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300"></span>
                         </div>
                     </div>
 
                     <div>
                         <h3 class="text-base font-semibold text-slate-100 mb-0.5">${sound.name}</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">${sound.desc}</p>
+                        <p class="text-xs text-slate-400 leading-relaxed">${sound.desc || ''}</p>
                     </div>
 
                     <div class="pt-2 border-t border-white/5 slider-wrapper" onclick="event.stopPropagation()">
                         <div class="flex justify-between items-center text-xs mb-1.5">
                             <span class="text-slate-400">Volume</span>
-                            <span class="vol-val font-mono text-slate-300">${sound.defaultVol}%</span>
+                            <span class="vol-val font-mono text-slate-300">${sound.defaultVol ?? 65}%</span>
                         </div>
-                        <input type="range" min="0" max="100" value="${sound.defaultVol}" 
+                        <input type="range" min="0" max="100" value="${sound.defaultVol ?? 65}" 
                             class="sound-slider w-full" data-id="${sound.id}" aria-label="Volume de ${sound.name}">
                     </div>
                 `;
@@ -1170,10 +1279,127 @@
 
                 if (sound.category === 'rain') {
                     rainGridEl.appendChild(card);
-                } else {
+                } else if (sound.category === 'other') {
                     otherGridEl.appendChild(card);
+                } else {
+                    hasCustom = true;
+                    customGridEl.appendChild(card);
                 }
             });
+
+            customSectionEl.classList.toggle('hidden', !hasCustom);
+        }
+
+        /**
+         * Charge optionnellement ./sounds.json depuis le dossier GitHub Pages
+         */
+        async function loadExternalConfig() {
+            try {
+                const res = await fetch('./sounds.json', { cache: 'no-cache' });
+                if (!res.ok) return; // Pas de sounds.json présent : on garde les sons par défaut
+
+                const config = await res.json();
+
+                // 1. Fusion / ajout / masquage des sons
+                if (Array.isArray(config.sounds)) {
+                    config.sounds.forEach(item => {
+                        if (!item || !item.id) return;
+                        const existingIdx = SOUND_DEFINITIONS.findIndex(s => s.id === item.id);
+
+                        if (item.enabled === false) {
+                            if (existingIdx !== -1) SOUND_DEFINITIONS.splice(existingIdx, 1);
+                            return;
+                        }
+
+                        if (existingIdx !== -1) {
+                            // Modifie un son existant (peut même remplacer un synthé par une URL)
+                            SOUND_DEFINITIONS[existingIdx] = {
+                                ...SOUND_DEFINITIONS[existingIdx],
+                                ...item
+                            };
+                        } else if (item.url) {
+                            // Ajoute un nouveau son audio (fichier local ou URL distante)
+                            SOUND_DEFINITIONS.push({
+                                id: item.id,
+                                category: item.category || 'custom',
+                                name: item.name || item.id,
+                                desc: item.desc || 'Son personnalisé',
+                                defaultVol: item.defaultVol ?? 65,
+                                color: item.color || 'text-amber-400',
+                                emoji: item.emoji || null,
+                                url: item.url
+                            });
+                        }
+                    });
+                }
+
+                // 2. Fusion / ajout d'ambiances rapides (presets)
+                if (config.presets && typeof config.presets === 'object') {
+                    PRESETS = { ...PRESETS, ...config.presets };
+                }
+
+                engine.syncStateWithDefinitions();
+                renderPresets();
+                renderCards();
+                syncUI();
+                footerStatusEl.innerHTML = 'Configuration <code class="text-emerald-400">sounds.json</code> chargée avec succès.';
+                showToast('Configuration sounds.json chargée');
+            } catch (err) {
+                // Silencieux en mode local file:// ou si sounds.json n'existe pas encore
+            }
+        }
+
+        /**
+         * Télécharge un fichier sounds.json modèle prêt à déposer dans le dépôt GitHub
+         */
+        function downloadJsonTemplate() {
+            const template = {
+                sounds: [
+                    {
+                        id: "pluie_reelle",
+                        category: "rain",
+                        name: "Pluie enregistrée (MP3)",
+                        desc: "Fichier MP3 déposé dans le dossier /audio de votre dépôt GitHub",
+                        defaultVol: 70,
+                        emoji: "🌧️",
+                        url: "./audio/pluie.mp3"
+                    },
+                    {
+                        id: "oiseaux_foret",
+                        category: "custom",
+                        name: "Chants d'oiseaux",
+                        desc: "Exemple avec une URL directe (Freesound preview-hq-mp3, etc.)",
+                        defaultVol: 55,
+                        emoji: "🐦",
+                        url: "https://cdn.freesound.org/previews/531/531947_11861866-hq.mp3"
+                    },
+                    {
+                        id: "zen",
+                        name: "Harmonie Zen (Renommé)",
+                        defaultVol: 35,
+                        enabled: true
+                    }
+                ],
+                presets: {
+                    matin_foret: {
+                        icon: "🌅",
+                        label: "Matin en forêt",
+                        sounds: {
+                            oiseaux_foret: 65,
+                            rain_leaves: 40
+                        }
+                    }
+                }
+            };
+
+            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'sounds.json';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Modèle sounds.json téléchargé');
         }
 
         /**
@@ -1302,14 +1528,7 @@
             engine.setMasterVolume(val);
         });
 
-        document.querySelectorAll('.preset-btn').forEach(btn => {
-            btn.addEventListener('click', () => {
-                const key = btn.dataset.preset;
-                engine.applyPreset(key);
-                syncUI();
-                showToast(`Ambiance : ${PRESETS[key].label}`);
-            });
-        });
+        btnDownloadJson.addEventListener('click', downloadJsonTemplate);
 
         document.querySelectorAll('.timer-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -1318,8 +1537,10 @@
         });
 
         // Initialisation au chargement
+        renderPresets();
         renderCards();
         syncUI();
+        loadExternalConfig();
     </script>
 </body>
 </html>

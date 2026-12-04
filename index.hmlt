@@ -1,1 +1,1325 @@
+<!DOCTYPE html>
+<html lang="fr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sérénité — Boîte à Sons Relaxants</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Police Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float': 'float 12s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) scale(1)' },
+                            '50%': { transform: 'translateY(-15px) scale(1.03)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
 
+    <style>
+        /* Styles personnalisés pour les curseurs de volume et effets glassmorphisme */
+        body {
+            background-color: #060b14;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Curseur de volume personnalisé */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #f8fafc;
+            margin-top: -5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #ffffff;
+        }
+
+        input[type="range"]::-moz-range-track {
+            height: 6px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            height: 16px;
+            width: 16px;
+            border: none;
+            border-radius: 50%;
+            background: #f8fafc;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            transition: transform 0.15s ease;
+        }
+
+        /* Lueur douce pour les cartes actives */
+        .card-active {
+            background: linear-gradient(145deg, rgba(30, 41, 59, 0.75), rgba(15, 23, 42, 0.9));
+            border-color: rgba(52, 211, 153, 0.45);
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.2), inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+        }
+
+        .card-inactive {
+            background: rgba(15, 23, 42, 0.45);
+            border-color: rgba(255, 255, 255, 0.06);
+        }
+
+        .card-inactive:hover {
+            background: rgba(30, 41, 59, 0.55);
+            border-color: rgba(255, 255, 255, 0.14);
+        }
+    </style>
+</head>
+<body class="min-h-screen relative selection:bg-emerald-500/30 selection:text-emerald-200 flex flex-col">
+
+    <!-- Arrière-plan atmosphérique (dégradés nuit / forêt) -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute inset-0 bg-gradient-to-b from-[#070d19] via-[#0a141f] to-[#050a10]"></div>
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-emerald-900/20 rounded-full blur-3xl animate-float"></div>
+        <div class="absolute top-1/3 -right-32 w-[28rem] h-[28rem] bg-indigo-900/20 rounded-full blur-3xl animate-float" style="animation-delay: -4s;"></div>
+        <div class="absolute -bottom-32 left-1/3 w-96 h-96 bg-teal-900/15 rounded-full blur-3xl animate-float" style="animation-delay: -8s;"></div>
+    </div>
+
+    <!-- Conteneur principal -->
+    <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex-grow flex flex-col">
+
+        <!-- En-tête -->
+        <header class="text-center mb-8">
+            <div class="inline-flex items-center justify-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-xs font-medium tracking-wide mb-3">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                Synthèse Audio en Temps Réel
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-white mb-2">
+                Sérénité
+            </h1>
+            <p class="text-slate-400 text-sm sm:text-base max-w-xl mx-auto">
+                Composez votre bulle sonore apaisante pour dormir, méditer ou vous concentrer.
+            </p>
+        </header>
+
+        <!-- Barre de contrôle globale & Minuteur -->
+        <section class="bg-slate-900/60 backdrop-blur-xl border border-white/10 rounded-2xl p-4 sm:p-5 mb-6 shadow-xl">
+            <div class="flex flex-col lg:flex-row items-center justify-between gap-5">
+                
+                <!-- Contrôles Lecture / Pause & Tout couper -->
+                <div class="flex items-center gap-3 w-full lg:w-auto justify-center lg:justify-start">
+                    <button id="btn-master-play" class="flex items-center justify-center gap-2.5 px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition-all shadow-lg shadow-emerald-500/20 active:scale-95 min-w-[140px]">
+                        <svg id="icon-play" class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <svg id="icon-pause" class="w-5 h-5 hidden" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                        </svg>
+                        <span id="text-master-play">Lecture</span>
+                    </button>
+
+                    <button id="btn-stop-all" class="flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-rose-500/20 hover:text-rose-300 hover:border-rose-500/30 border border-white/10 text-slate-300 text-sm font-medium transition-all active:scale-95" title="Désactiver tous les sons">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+                        </svg>
+                        <span>Tout couper</span>
+                    </button>
+                </div>
+
+                <!-- Volume Principal (Master) -->
+                <div class="flex items-center gap-3 w-full sm:w-80 lg:w-64">
+                    <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <div class="flex-grow flex flex-col">
+                        <div class="flex justify-between text-xs text-slate-400 mb-1">
+                            <span>Volume principal</span>
+                            <span id="master-vol-label" class="font-medium text-slate-200">80%</span>
+                        </div>
+                        <input type="range" id="master-volume" min="0" max="100" value="80" class="w-full accent-emerald-400">
+                    </div>
+                </div>
+
+                <!-- Minuteur de sommeil -->
+                <div class="flex items-center gap-2 w-full lg:w-auto justify-center lg:justify-end border-t lg:border-t-0 border-white/10 pt-4 lg:pt-0">
+                    <div class="flex items-center gap-1.5 text-slate-400 text-xs mr-1">
+                        <svg class="w-4 h-4 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                        </svg>
+                        <span id="timer-display" class="font-mono text-sm text-indigo-300 font-medium min-w-[46px]">Off</span>
+                    </div>
+                    <div class="flex bg-slate-950/60 p-1 rounded-xl border border-white/5" id="timer-buttons">
+                        <button data-min="0" class="timer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-500/20 text-indigo-300 transition-colors">Off</button>
+                        <button data-min="15" class="timer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">15m</button>
+                        <button data-min="30" class="timer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">30m</button>
+                        <button data-min="60" class="timer-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors">60m</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Ambiances pré-configurées (Presets) -->
+        <section class="mb-8">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Ambiances rapides</h2>
+                <span id="status-toast" class="text-xs text-emerald-400 opacity-0 transition-opacity duration-300"></span>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+                <button data-preset="fenetre" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-sky-500/40 text-sm text-slate-200 transition-all active:scale-95">
+                    <span>🪟</span> Pluie à la fenêtre
+                </button>
+                <button data-preset="tente" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-teal-500/40 text-sm text-slate-200 transition-all active:scale-95">
+                    <span>⛺</span> Sous la tente
+                </button>
+                <button data-preset="foret" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-emerald-500/40 text-sm text-slate-200 transition-all active:scale-95">
+                    <span>🌿</span> Forêt après l'averse
+                </button>
+                <button data-preset="orage" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-indigo-500/40 text-sm text-slate-200 transition-all active:scale-95">
+                    <span>⛈️</span> Orage lointain
+                </button>
+                <button data-preset="chalet" class="preset-btn flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-white/10 hover:border-amber-500/40 text-sm text-slate-200 transition-all active:scale-95">
+                    <span>🔥</span> Chalet au coin du feu
+                </button>
+            </div>
+        </section>
+
+        <!-- Grilles des 10 sons organisées en 2 sections -->
+        <main class="space-y-8 mb-10">
+            <!-- Section 1 : Variétés de pluie -->
+            <section>
+                <div class="flex items-center gap-2.5 mb-3.5 px-1">
+                    <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-sky-300/90">Variétés de pluie</h2>
+                    <span class="text-xs text-slate-500 hidden sm:inline">— Textures fines, espacées et sans souffle agressif</span>
+                </div>
+                <div id="rain-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                    <!-- Cartes de pluie générées dynamiquement -->
+                </div>
+            </section>
+
+            <!-- Section 2 : Autres ambiances -->
+            <section>
+                <div class="flex items-center gap-2.5 mb-3.5 px-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400">Autres ambiances</h2>
+                </div>
+                <div id="other-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                    <!-- Autres cartes générées dynamiquement -->
+                </div>
+            </section>
+        </main>
+
+        <!-- Pied de page -->
+        <footer class="mt-auto text-center text-xs text-slate-500 py-4 border-t border-white/5">
+            <p>100% autonome • Généré localement via Web Audio API sans aucun fichier audio externe.</p>
+        </footer>
+
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * MOTEUR AUDIO PROCÉDURAL (WEB AUDIO API)
+         * ============================================================================
+         * Génère 10 sons d'ambiance réalistes et spatialisés en temps réel.
+         */
+
+        const SOUND_DEFINITIONS = [
+            // --- 4 VARIÉTÉS DE PLUIE ---
+            {
+                id: 'rain_window',
+                category: 'rain',
+                name: 'Gouttes sur la vitre',
+                desc: 'Tapotements doux et espacés sur le carreau, sans souffle',
+                defaultVol: 70,
+                color: 'text-sky-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path stroke-linecap="round" d="M12 3v18M3 12h18M7.5 7.5v.5m9 1v.5m-8 6.5v.5m7-1v.5"/></svg>`
+            },
+            {
+                id: 'rain_tent',
+                category: 'rain',
+                name: 'Pluie sous la tente',
+                desc: 'Son chaud et feutré sur la toile, centré sur les basses-médiums',
+                defaultVol: 65,
+                color: 'text-teal-300',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 20h18L12 4 3 20zm9-16v16m0-6l-3 6m3-6l3 6"/></svg>`
+            },
+            {
+                id: 'rain_leaves',
+                category: 'rain',
+                name: 'Pluie sur feuillage',
+                desc: 'Micro-gouttes aériennes en forêt avec légère réverbération',
+                defaultVol: 65,
+                color: 'text-emerald-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 20A7 7 0 019.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`
+            },
+            {
+                id: 'water_drops',
+                category: 'rain',
+                name: "Gouttes d'eau",
+                desc: 'Gouttes mélodiques (« ploc ») en stéréo avec écho apaisant',
+                defaultVol: 60,
+                color: 'text-cyan-300',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z"/></svg>`
+            },
+            // --- 6 AUTRES AMBIANCES ---
+            {
+                id: 'thunder',
+                category: 'other',
+                name: 'Orage lointain',
+                desc: 'Roulements graves et profonds à intervalles aléatoires',
+                defaultVol: 55,
+                color: 'text-indigo-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`
+            },
+            {
+                id: 'wind',
+                category: 'other',
+                name: 'Vent doux',
+                desc: 'Brise légère et enveloppante sans sifflement strident',
+                defaultVol: 45,
+                color: 'text-teal-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2"/></svg>`
+            },
+            {
+                id: 'waves',
+                category: 'other',
+                name: "Vagues de l'océan",
+                desc: 'Ressac lent et régulier avec enveloppe douce',
+                defaultVol: 60,
+                color: 'text-cyan-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 17c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 7c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>`
+            },
+            {
+                id: 'fire',
+                category: 'other',
+                name: 'Feu de cheminée',
+                desc: 'Chaleur grave douce et crépitements espacés',
+                defaultVol: 65,
+                color: 'text-amber-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z"/><path stroke-linecap="round" stroke-linejoin="round" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z"/></svg>`
+            },
+            {
+                id: 'crickets',
+                category: 'other',
+                name: "Nuit d'été",
+                desc: 'Chants de grillons lointains et doux, rythmés naturellement',
+                defaultVol: 45,
+                color: 'text-lime-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>`
+            },
+            {
+                id: 'zen',
+                category: 'other',
+                name: 'Harmonie Zen',
+                desc: 'Nappe harmonique très douce et évolutive',
+                defaultVol: 40,
+                color: 'text-violet-400',
+                icon: `<svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>`
+            }
+        ];
+
+        const PRESETS = {
+            fenetre: {
+                label: "Pluie à la fenêtre",
+                sounds: { rain_window: 75, wind: 25, fire: 40 }
+            },
+            tente: {
+                label: "Sous la tente",
+                sounds: { rain_tent: 80, wind: 35, thunder: 40 }
+            },
+            foret: {
+                label: "Forêt après l'averse",
+                sounds: { rain_leaves: 70, water_drops: 55, crickets: 30 }
+            },
+            orage: {
+                label: "Orage lointain",
+                sounds: { rain_window: 60, rain_tent: 45, thunder: 75 }
+            },
+            chalet: {
+                label: "Chalet au coin du feu",
+                sounds: { fire: 80, rain_window: 50, wind: 25 }
+            }
+        };
+
+        class SoundEngine {
+            constructor() {
+                this.ctx = null;
+                this.masterGain = null;
+                this.buffers = {};
+                this.channels = {};
+                this.isPlaying = false;
+                this.masterVolume = 0.8;
+                this.fadeMultiplier = 1.0;
+
+                // État de chaque son
+                this.state = {};
+                SOUND_DEFINITIONS.forEach(s => {
+                    this.state[s.id] = {
+                        active: false,
+                        volume: s.defaultVol / 100
+                    };
+                });
+            }
+
+            /**
+             * Initialise le contexte audio lors de la première interaction utilisateur
+             */
+            init() {
+                if (this.ctx) {
+                    if (this.ctx.state === 'suspended') {
+                        this.ctx.resume();
+                    }
+                    return;
+                }
+
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                this.ctx = new AudioContext();
+
+                this.masterGain = this.ctx.createGain();
+                this.masterGain.gain.value = 0;
+                this.masterGain.connect(this.ctx.destination);
+
+                // Génération des tampons de bruit réutilisables (5 secondes)
+                this.buffers.white = this.createNoiseBuffer('white', 5);
+                this.buffers.pink = this.createNoiseBuffer('pink', 5);
+                this.buffers.brown = this.createNoiseBuffer('brown', 5);
+
+                // Construction des 10 synthétiseurs
+                this.buildRainWindow();
+                this.buildRainTent();
+                this.buildRainLeaves();
+                this.buildWaterDrops();
+                this.buildThunder();
+                this.buildWind();
+                this.buildWaves();
+                this.buildFire();
+                this.buildCrickets();
+                this.buildZen();
+            }
+
+            /**
+             * Crée un nœud de panoramique stéréo (avec repli sécurisé si non supporté)
+             */
+            createPanner(panValue) {
+                if (typeof this.ctx.createStereoPanner === 'function') {
+                    const panner = this.ctx.createStereoPanner();
+                    panner.pan.value = Math.max(-1, Math.min(1, panValue));
+                    return panner;
+                }
+                return this.ctx.createGain();
+            }
+
+            /**
+             * Génère un tampon de bruit (blanc, rose ou brun)
+             */
+            createNoiseBuffer(type, durationSec) {
+                const sampleRate = this.ctx.sampleRate;
+                const length = sampleRate * durationSec;
+                const buffer = this.ctx.createBuffer(2, length, sampleRate);
+
+                for (let ch = 0; ch < 2; ch++) {
+                    const data = buffer.getChannelData(ch);
+                    if (type === 'white') {
+                        for (let i = 0; i < length; i++) {
+                            data[i] = Math.random() * 2 - 1;
+                        }
+                    } else if (type === 'pink') {
+                        let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+                        for (let i = 0; i < length; i++) {
+                            const white = Math.random() * 2 - 1;
+                            b0 = 0.99886 * b0 + white * 0.0555179;
+                            b1 = 0.99332 * b1 + white * 0.0750759;
+                            b2 = 0.96900 * b2 + white * 0.1538520;
+                            b3 = 0.86650 * b3 + white * 0.3104856;
+                            b4 = 0.55000 * b4 + white * 0.5329522;
+                            b5 = -0.7616 * b5 - white * 0.0168980;
+                            data[i] = (b0 + b1 + b2 + b3 + b4 + b5 + b6 + white * 0.5362) * 0.06;
+                            b6 = white * 0.115926;
+                        }
+                    } else if (type === 'brown') {
+                        let lastOut = 0.0;
+                        for (let i = 0; i < length; i++) {
+                            const white = Math.random() * 2 - 1;
+                            data[i] = (lastOut + (0.02 * white)) / 1.02;
+                            lastOut = data[i];
+                            data[i] *= 3.2; // Compensation de gain
+                        }
+                    }
+                }
+                return buffer;
+            }
+
+            createLoopingSource(buffer) {
+                const src = this.ctx.createBufferSource();
+                src.buffer = buffer;
+                src.loop = true;
+                src.start();
+                return src;
+            }
+
+            createChannelGain(id) {
+                const gain = this.ctx.createGain();
+                gain.gain.value = 0;
+                gain.connect(this.masterGain);
+                this.channels[id] = { gain };
+                return gain;
+            }
+
+            /**
+             * 1. GOUTTES SUR LA VITRE : Quasi aucun souffle continu, dominé par des
+             * tapotements individuels doux et espacés en stéréo (résonance vitrée/boisée).
+             */
+            buildRainWindow() {
+                const out = this.createChannelGain('rain_window');
+
+                // Très léger fond feutré filtré très bas (pas de "shhh")
+                const bedSrc = this.createLoopingSource(this.buffers.brown);
+                const bedLp = this.ctx.createBiquadFilter();
+                bedLp.type = 'lowpass';
+                bedLp.frequency.value = 190;
+                const bedGain = this.ctx.createGain();
+                bedGain.gain.value = 0.08;
+                bedSrc.connect(bedLp);
+                bedLp.connect(bedGain);
+                bedGain.connect(out);
+
+                // Générateur de gouttes individuelles sur le carreau
+                const scheduleTap = () => {
+                    if (this.isPlaying && this.state.rain_window.active) {
+                        const now = this.ctx.currentTime;
+                        const pan = (Math.random() * 1.6) - 0.8; // Stéréo gauche/droite
+                        const panner = this.createPanner(pan);
+                        panner.connect(out);
+
+                        // 1) Impact doux filtré
+                        const impact = this.ctx.createBufferSource();
+                        impact.buffer = this.buffers.pink;
+                        const bp = this.ctx.createBiquadFilter();
+                        bp.type = 'bandpass';
+                        bp.frequency.value = 750 + Math.random() * 950;
+                        bp.Q.value = 3.5;
+
+                        const impEnv = this.ctx.createGain();
+                        const amp = 0.09 + Math.random() * 0.14;
+                        impEnv.gain.setValueAtTime(0.0001, now);
+                        impEnv.gain.linearRampToValueAtTime(amp, now + 0.003);
+                        impEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.025 + Math.random() * 0.02);
+
+                        impact.connect(bp);
+                        bp.connect(impEnv);
+                        impEnv.connect(panner);
+                        impact.start(now, Math.random() * 4, 0.06);
+
+                        // 2) Résonance douce boisée/vitrée
+                        const res = this.ctx.createOscillator();
+                        res.type = 'sine';
+                        const resFreq = 320 + Math.random() * 480;
+                        res.frequency.setValueAtTime(resFreq, now);
+                        res.frequency.exponentialRampToValueAtTime(resFreq * 0.72, now + 0.03);
+
+                        const resEnv = this.ctx.createGain();
+                        resEnv.gain.setValueAtTime(0.0001, now);
+                        resEnv.gain.linearRampToValueAtTime(amp * 0.35, now + 0.002);
+                        resEnv.gain.exponentialRampToValueAtTime(0.0001, now + 0.035);
+
+                        res.connect(resEnv);
+                        resEnv.connect(panner);
+                        res.start(now);
+                        res.stop(now + 0.04);
+                    }
+                    // Rythme irrégulier et naturel
+                    const nextDelay = Math.random() < 0.2 ? (60 + Math.random() * 120) : (160 + Math.random() * 520);
+                    setTimeout(scheduleTap, nextDelay);
+                };
+                scheduleTap();
+            }
+
+            /**
+             * 2. PLUIE SOUS LA TENTE : Son chaud et feutré centré sur 200-550 Hz,
+             * aucune fréquence aiguë agressive, légères variations d'intensité et tapotements sourds.
+             */
+            buildRainTent() {
+                const out = this.createChannelGain('rain_tent');
+
+                // Nappe feutrée chaude sur la toile
+                const src = this.createLoopingSource(this.buffers.pink);
+                const hp = this.ctx.createBiquadFilter();
+                hp.type = 'highpass';
+                hp.frequency.value = 170;
+
+                const lp = this.ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.value = 520;
+                lp.Q.value = 0.8;
+
+                // Modulation lente d'intensité
+                const modGain = this.ctx.createGain();
+                modGain.gain.value = 0.55;
+                const lfo = this.ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.08;
+                const lfoGain = this.ctx.createGain();
+                lfoGain.gain.value = 0.14;
+                lfo.connect(lfoGain);
+                lfoGain.connect(modGain.gain);
+                lfo.start();
+
+                src.connect(hp);
+                hp.connect(lp);
+                lp.connect(modGain);
+                modGain.connect(out);
+
+                // Doux tapotements sourds sur la toile tendue
+                const scheduleThud = () => {
+                    if (this.isPlaying && this.state.rain_tent.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.4) - 0.7);
+                        panner.connect(out);
+
+                        const thud = this.ctx.createBufferSource();
+                        thud.buffer = this.buffers.brown;
+                        const bp = this.ctx.createBiquadFilter();
+                        bp.type = 'bandpass';
+                        bp.frequency.value = 220 + Math.random() * 260;
+                        bp.Q.value = 1.8;
+
+                        const env = this.ctx.createGain();
+                        const peak = 0.12 + Math.random() * 0.15;
+                        env.gain.setValueAtTime(0.0001, now);
+                        env.gain.linearRampToValueAtTime(peak, now + 0.006);
+                        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.04 + Math.random() * 0.03);
+
+                        thud.connect(bp);
+                        bp.connect(env);
+                        env.connect(panner);
+                        thud.start(now, Math.random() * 4, 0.08);
+                    }
+                    setTimeout(scheduleThud, 90 + Math.random() * 280);
+                };
+                scheduleThud();
+            }
+
+            /**
+             * 3. PLUIE SUR FEUILLAGE : Pluie fine de forêt, micro-gouttes discrètes et
+             * irrégulières avec légère réverbération naturelle par ligne à retard.
+             */
+            buildRainLeaves() {
+                const out = this.createChannelGain('rain_leaves');
+
+                // Bus d'entrée avec légère réverbération naturelle (ligne à retard filtrée)
+                const dryBus = this.ctx.createGain();
+                dryBus.connect(out);
+
+                const delay = this.ctx.createDelay(1.0);
+                delay.delayTime.value = 0.16;
+                const fb = this.ctx.createGain();
+                fb.gain.value = 0.32;
+                const revLp = this.ctx.createBiquadFilter();
+                revLp.type = 'lowpass';
+                revLp.frequency.value = 1600;
+                const wetGain = this.ctx.createGain();
+                wetGain.gain.value = 0.35;
+
+                dryBus.connect(delay);
+                delay.connect(revLp);
+                revLp.connect(fb);
+                fb.connect(delay);
+                revLp.connect(wetGain);
+                wetGain.connect(out);
+
+                // Micro-gouttes délicates sur feuilles
+                const scheduleLeafDrop = () => {
+                    if (this.isPlaying && this.state.rain_leaves.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.8) - 0.9);
+                        panner.connect(dryBus);
+
+                        const drop = this.ctx.createBufferSource();
+                        drop.buffer = this.buffers.pink;
+
+                        const bp = this.ctx.createBiquadFilter();
+                        bp.type = 'bandpass';
+                        bp.frequency.value = 1100 + Math.random() * 1400;
+                        bp.Q.value = 2.2;
+
+                        const env = this.ctx.createGain();
+                        const peak = 0.06 + Math.random() * 0.11;
+                        env.gain.setValueAtTime(0.0001, now);
+                        env.gain.linearRampToValueAtTime(peak, now + 0.004);
+                        env.gain.exponentialRampToValueAtTime(0.0001, now + 0.02 + Math.random() * 0.025);
+
+                        drop.connect(bp);
+                        bp.connect(env);
+                        env.connect(panner);
+                        drop.start(now, Math.random() * 4, 0.06);
+                    }
+                    setTimeout(scheduleLeafDrop, 70 + Math.random() * 260);
+                };
+                scheduleLeafDrop();
+            }
+
+            /**
+             * 4. GOUTTES D'EAU (Gouttière / Grotte) : Synthèse physique de bulles ("ploc")
+             * avec glissando ascendant sur 30-50 ms, panoramique stéréo et écho apaisant.
+             */
+            buildWaterDrops() {
+                const out = this.createChannelGain('water_drops');
+
+                const dryBus = this.ctx.createGain();
+                dryBus.connect(out);
+
+                // Écho doux (double ligne à retard filtrée)
+                const delay = this.ctx.createDelay(1.0);
+                delay.delayTime.value = 0.32;
+                const fb = this.ctx.createGain();
+                fb.gain.value = 0.36;
+                const echoLp = this.ctx.createBiquadFilter();
+                echoLp.type = 'lowpass';
+                echoLp.frequency.value = 1500;
+                const wetGain = this.ctx.createGain();
+                wetGain.gain.value = 0.42;
+
+                dryBus.connect(delay);
+                delay.connect(echoLp);
+                echoLp.connect(fb);
+                fb.connect(delay);
+                echoLp.connect(wetGain);
+                wetGain.connect(out);
+
+                const schedulePloc = () => {
+                    if (this.isPlaying && this.state.water_drops.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.6) - 0.8);
+                        panner.connect(dryBus);
+
+                        const osc = this.ctx.createOscillator();
+                        osc.type = 'sine';
+                        const startFreq = 500 + Math.random() * 800; // 500 à 1300 Hz
+                        const dur = 0.032 + Math.random() * 0.018;   // 32 à 50 ms
+
+                        // Glissando rapide vers le haut (acoustique d'une bulle)
+                        osc.frequency.setValueAtTime(startFreq, now);
+                        osc.frequency.exponentialRampToValueAtTime(startFreq * 1.65, now + dur);
+
+                        const env = this.ctx.createGain();
+                        const peak = 0.08 + Math.random() * 0.09;
+                        env.gain.setValueAtTime(0.0001, now);
+                        env.gain.linearRampToValueAtTime(peak, now + 0.004);
+                        env.gain.exponentialRampToValueAtTime(0.0001, now + dur + 0.015);
+
+                        osc.connect(env);
+                        env.connect(panner);
+                        osc.start(now);
+                        osc.stop(now + dur + 0.02);
+                    }
+                    // Espacement apaisant entre 0.6s et 2.4s
+                    setTimeout(schedulePloc, 600 + Math.random() * 1800);
+                };
+                schedulePloc();
+            }
+
+            /**
+             * 5. ORAGE LOINTAIN : Roulements de tonnerre graves (< 140 Hz) aléatoires,
+             * sans pluie statique intégrée.
+             */
+            buildThunder() {
+                const out = this.createChannelGain('thunder');
+
+                const triggerThunder = () => {
+                    if (this.isPlaying && this.state.thunder.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.4) - 0.7);
+                        panner.connect(out);
+
+                        const burst = this.ctx.createBufferSource();
+                        burst.buffer = this.buffers.brown;
+                        burst.loop = true;
+
+                        const filter = this.ctx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(110 + Math.random() * 30, now); // < 140 Hz
+                        filter.frequency.exponentialRampToValueAtTime(48, now + 5.5);
+
+                        const env = this.ctx.createGain();
+                        env.gain.setValueAtTime(0.001, now);
+                        env.gain.linearRampToValueAtTime(0.85 + Math.random() * 0.35, now + 0.4 + Math.random() * 0.35);
+                        env.gain.exponentialRampToValueAtTime(0.32, now + 2.0);
+                        env.gain.linearRampToValueAtTime(0.48, now + 2.6);
+                        env.gain.exponentialRampToValueAtTime(0.001, now + 6.5);
+
+                        burst.connect(filter);
+                        filter.connect(env);
+                        env.connect(panner);
+
+                        burst.start(now);
+                        burst.stop(now + 6.8);
+                    }
+                    setTimeout(triggerThunder, 6500 + Math.random() * 11000);
+                };
+                setTimeout(triggerThunder, 1200);
+            }
+
+            /**
+             * 6. VENT DOUX : Brise légère modulée lentement par LFO, sans sifflement strident.
+             */
+            buildWind() {
+                const out = this.createChannelGain('wind');
+                const src = this.createLoopingSource(this.buffers.pink);
+
+                const bp = this.ctx.createBiquadFilter();
+                bp.type = 'bandpass';
+                bp.frequency.value = 310;
+                bp.Q.value = 1.3; // Doux, pas de sifflement strident
+
+                const lfoFreq = this.ctx.createOscillator();
+                lfoFreq.type = 'sine';
+                lfoFreq.frequency.value = 0.08;
+                const lfoFreqGain = this.ctx.createGain();
+                lfoFreqGain.gain.value = 130;
+
+                lfoFreq.connect(lfoFreqGain);
+                lfoFreqGain.connect(bp.frequency);
+                lfoFreq.start();
+
+                const windModGain = this.ctx.createGain();
+                windModGain.gain.value = 0.55;
+
+                const lfoAmp = this.ctx.createOscillator();
+                lfoAmp.type = 'sine';
+                lfoAmp.frequency.value = 0.055;
+                const lfoAmpGain = this.ctx.createGain();
+                lfoAmpGain.gain.value = 0.22;
+
+                lfoAmp.connect(lfoAmpGain);
+                lfoAmpGain.connect(windModGain.gain);
+                lfoAmp.start();
+
+                src.connect(bp);
+                bp.connect(windModGain);
+                windModGain.connect(out);
+            }
+
+            /**
+             * 7. VAGUES DE L'OCÉAN : Ressac lent et régulier avec enveloppe douce.
+             */
+            buildWaves() {
+                const out = this.createChannelGain('waves');
+                const src = this.createLoopingSource(this.buffers.pink);
+
+                const lp = this.ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.value = 480;
+                lp.Q.value = 0.7;
+
+                const waveGain = this.ctx.createGain();
+                waveGain.gain.value = 0.55;
+
+                // LFO lent (~8.5 secondes par vague)
+                const lfo = this.ctx.createOscillator();
+                lfo.type = 'sine';
+                lfo.frequency.value = 0.115;
+
+                const lfoFilterGain = this.ctx.createGain();
+                lfoFilterGain.gain.value = 340; // Varie de ~140Hz à ~820Hz
+
+                const lfoAmpGain = this.ctx.createGain();
+                lfoAmpGain.gain.value = 0.35; // Varie le volume
+
+                lfo.connect(lfoFilterGain);
+                lfoFilterGain.connect(lp.frequency);
+
+                lfo.connect(lfoAmpGain);
+                lfoAmpGain.connect(waveGain.gain);
+                lfo.start();
+
+                src.connect(lp);
+                lp.connect(waveGain);
+                waveGain.connect(out);
+            }
+
+            /**
+             * 8. FEU DE CHEMINÉE : Chaleur grave douce + crépitements espacés en stéréo.
+             */
+            buildFire() {
+                const out = this.createChannelGain('fire');
+
+                const rumbleSrc = this.createLoopingSource(this.buffers.brown);
+                const lp = this.ctx.createBiquadFilter();
+                lp.type = 'lowpass';
+                lp.frequency.value = 165;
+
+                const rumbleGain = this.ctx.createGain();
+                rumbleGain.gain.value = 0.6;
+
+                rumbleSrc.connect(lp);
+                lp.connect(rumbleGain);
+                rumbleGain.connect(out);
+
+                const scheduleCrackle = () => {
+                    if (this.isPlaying && this.state.fire.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.2) - 0.6);
+                        panner.connect(out);
+
+                        const pop = this.ctx.createBufferSource();
+                        pop.buffer = this.buffers.white;
+
+                        const hp = this.ctx.createBiquadFilter();
+                        hp.type = 'bandpass';
+                        hp.frequency.value = 1600 + Math.random() * 2800;
+                        hp.Q.value = 1.6;
+
+                        const env = this.ctx.createGain();
+                        const peak = 0.1 + Math.random() * 0.22;
+                        env.gain.setValueAtTime(peak, now);
+                        env.gain.exponentialRampToValueAtTime(0.001, now + 0.015 + Math.random() * 0.025);
+
+                        pop.connect(hp);
+                        hp.connect(env);
+                        env.connect(panner);
+
+                        pop.start(now, Math.random() * 4, 0.05);
+                    }
+                    setTimeout(scheduleCrackle, 140 + Math.random() * 520);
+                };
+                scheduleCrackle();
+            }
+
+            /**
+             * 9. NUIT D'ÉTÉ / GRILLONS : Chants de grillons lointains et doux en stéréo.
+             */
+            buildCrickets() {
+                const out = this.createChannelGain('crickets');
+
+                const scheduleChirp = () => {
+                    if (this.isPlaying && this.state.crickets.active) {
+                        const now = this.ctx.currentTime;
+                        const panner = this.createPanner((Math.random() * 1.6) - 0.8);
+                        panner.connect(out);
+
+                        const baseFreq = 3900 + Math.random() * 350;
+                        const pulses = 3 + Math.floor(Math.random() * 2);
+
+                        for (let p = 0; p < pulses; p++) {
+                            const start = now + p * 0.058;
+                            const osc = this.ctx.createOscillator();
+                            const env = this.ctx.createGain();
+
+                            osc.type = 'sine';
+                            osc.frequency.value = baseFreq;
+
+                            env.gain.setValueAtTime(0.0001, start);
+                            env.gain.linearRampToValueAtTime(0.038, start + 0.01);
+                            env.gain.exponentialRampToValueAtTime(0.0001, start + 0.048);
+
+                            osc.connect(env);
+                            env.connect(panner);
+                            osc.start(start);
+                            osc.stop(start + 0.052);
+                        }
+                    }
+                    setTimeout(scheduleChirp, 800 + Math.random() * 1600);
+                };
+                scheduleChirp();
+            }
+
+            /**
+             * 10. HARMONIE ZEN : Nappe harmonique très douce et évolutive.
+             */
+            buildZen() {
+                const out = this.createChannelGain('zen');
+                // Fréquences harmoniques douces (Do3, Sol3, Si3, Ré4)
+                const freqs = [130.81, 196.00, 246.94, 293.66];
+
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    osc.type = 'sine';
+                    osc.frequency.value = f;
+
+                    const oscGain = this.ctx.createGain();
+                    oscGain.gain.value = 0.08;
+
+                    // LFO lent individuel pour faire "respirer" chaque note
+                    const lfo = this.ctx.createOscillator();
+                    lfo.type = 'sine';
+                    lfo.frequency.value = 0.08 + idx * 0.023;
+                    const lfoGain = this.ctx.createGain();
+                    lfoGain.gain.value = 0.05;
+
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(oscGain.gain);
+                    lfo.start();
+
+                    osc.connect(oscGain);
+                    oscGain.connect(out);
+                    osc.start();
+                });
+            }
+
+            /**
+             * Met à jour les volumes avec transition douce (sans clic)
+             */
+            updateAudioParams() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+
+                // Volume principal
+                const targetMaster = this.isPlaying ? (this.masterVolume * this.fadeMultiplier) : 0;
+                this.masterGain.gain.setTargetAtTime(targetMaster, now, 0.08);
+
+                // Volumes individuels
+                Object.keys(this.state).forEach(id => {
+                    const ch = this.channels[id];
+                    if (ch) {
+                        const target = this.state[id].active ? this.state[id].volume : 0;
+                        ch.gain.gain.setTargetAtTime(target, now, 0.08);
+                    }
+                });
+            }
+
+            setPlaying(play) {
+                if (play) {
+                    this.init();
+                    // Si aucun son n'est actif au clic sur Lecture, activer les gouttes sur la vitre
+                    const anyActive = Object.values(this.state).some(s => s.active);
+                    if (!anyActive) {
+                        this.state.rain_window.active = true;
+                    }
+                }
+                this.isPlaying = play;
+                this.fadeMultiplier = 1.0;
+                this.updateAudioParams();
+            }
+
+            toggleSound(id) {
+                this.init();
+                this.state[id].active = !this.state[id].active;
+                if (this.state[id].active && !this.isPlaying) {
+                    this.isPlaying = true;
+                    this.fadeMultiplier = 1.0;
+                }
+                this.updateAudioParams();
+            }
+
+            setSoundVolume(id, volPercent) {
+                this.state[id].volume = volPercent / 100;
+                if (volPercent > 0 && !this.state[id].active) {
+                    this.init();
+                    this.state[id].active = true;
+                    if (!this.isPlaying) {
+                        this.isPlaying = true;
+                        this.fadeMultiplier = 1.0;
+                    }
+                }
+                this.updateAudioParams();
+            }
+
+            setMasterVolume(volPercent) {
+                this.masterVolume = volPercent / 100;
+                this.updateAudioParams();
+            }
+
+            stopAll() {
+                Object.keys(this.state).forEach(id => {
+                    this.state[id].active = false;
+                });
+                this.isPlaying = false;
+                this.updateAudioParams();
+            }
+
+            applyPreset(presetKey) {
+                const preset = PRESETS[presetKey];
+                if (!preset) return;
+                this.init();
+                Object.keys(this.state).forEach(id => {
+                    if (preset.sounds[id] !== undefined) {
+                        this.state[id].active = true;
+                        this.state[id].volume = preset.sounds[id] / 100;
+                    } else {
+                        this.state[id].active = false;
+                    }
+                });
+                this.isPlaying = true;
+                this.fadeMultiplier = 1.0;
+                this.updateAudioParams();
+            }
+        }
+
+        /**
+         * ============================================================================
+         * INTERFACE UTILISATEUR & MINUTEUR DE SOMMEIL
+         * ============================================================================
+         */
+
+        const engine = new SoundEngine();
+
+        // Éléments DOM
+        const rainGridEl = document.getElementById('rain-grid');
+        const otherGridEl = document.getElementById('other-grid');
+        const btnMasterPlay = document.getElementById('btn-master-play');
+        const iconPlay = document.getElementById('icon-play');
+        const iconPause = document.getElementById('icon-pause');
+        const textMasterPlay = document.getElementById('text-master-play');
+        const btnStopAll = document.getElementById('btn-stop-all');
+        const masterVolumeSlider = document.getElementById('master-volume');
+        const masterVolLabel = document.getElementById('master-vol-label');
+        const timerDisplay = document.getElementById('timer-display');
+        const statusToast = document.getElementById('status-toast');
+
+        // Variables du minuteur
+        let timerInterval = null;
+        let timerRemainingSec = 0;
+
+        /**
+         * Affiche une notification discrète
+         */
+        function showToast(msg) {
+            statusToast.textContent = msg;
+            statusToast.classList.remove('opacity-0');
+            clearTimeout(statusToast._timeout);
+            statusToast._timeout = setTimeout(() => {
+                statusToast.classList.add('opacity-0');
+            }, 2500);
+        }
+
+        /**
+         * Génère les 10 cartes de sons réparties dans leurs deux sections
+         */
+        function renderCards() {
+            rainGridEl.innerHTML = '';
+            otherGridEl.innerHTML = '';
+
+            SOUND_DEFINITIONS.forEach(sound => {
+                const card = document.createElement('div');
+                card.id = `card-${sound.id}`;
+                card.className = 'card-inactive relative rounded-2xl border p-5 transition-all duration-300 cursor-pointer select-none flex flex-col justify-between gap-4 backdrop-blur-md';
+
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="p-3 rounded-xl bg-slate-800/70 ${sound.color} transition-transform duration-300 icon-box">
+                            ${sound.icon}
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <span class="status-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300"></span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-base font-semibold text-slate-100 mb-0.5">${sound.name}</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">${sound.desc}</p>
+                    </div>
+
+                    <div class="pt-2 border-t border-white/5 slider-wrapper" onclick="event.stopPropagation()">
+                        <div class="flex justify-between items-center text-xs mb-1.5">
+                            <span class="text-slate-400">Volume</span>
+                            <span class="vol-val font-mono text-slate-300">${sound.defaultVol}%</span>
+                        </div>
+                        <input type="range" min="0" max="100" value="${sound.defaultVol}" 
+                            class="sound-slider w-full" data-id="${sound.id}" aria-label="Volume de ${sound.name}">
+                    </div>
+                `;
+
+                // Clic sur la carte pour activer/désactiver
+                card.addEventListener('click', () => {
+                    engine.toggleSound(sound.id);
+                    syncUI();
+                });
+
+                // Gestion du curseur individuel
+                const slider = card.querySelector('.sound-slider');
+                slider.addEventListener('input', (e) => {
+                    const val = parseInt(e.target.value, 10);
+                    engine.setSoundVolume(sound.id, val);
+                    syncUI();
+                });
+
+                if (sound.category === 'rain') {
+                    rainGridEl.appendChild(card);
+                } else {
+                    otherGridEl.appendChild(card);
+                }
+            });
+        }
+
+        /**
+         * Synchronise l'interface utilisateur avec l'état actuel du moteur audio
+         */
+        function syncUI() {
+            // Bouton principal Lecture / Pause
+            if (engine.isPlaying) {
+                iconPlay.classList.add('hidden');
+                iconPause.classList.remove('hidden');
+                textMasterPlay.textContent = 'Pause';
+            } else {
+                iconPlay.classList.remove('hidden');
+                iconPause.classList.add('hidden');
+                textMasterPlay.textContent = 'Lecture';
+            }
+
+            // Mise à jour de chaque carte de son
+            SOUND_DEFINITIONS.forEach(sound => {
+                const st = engine.state[sound.id];
+                const card = document.getElementById(`card-${sound.id}`);
+                if (!card) return;
+
+                const dot = card.querySelector('.status-dot');
+                const iconBox = card.querySelector('.icon-box');
+                const slider = card.querySelector('.sound-slider');
+                const volVal = card.querySelector('.vol-val');
+
+                const volPercent = Math.round(st.volume * 100);
+                slider.value = volPercent;
+                volVal.textContent = `${volPercent}%`;
+
+                if (st.active) {
+                    card.classList.add('card-active');
+                    card.classList.remove('card-inactive');
+                    iconBox.classList.add('scale-105');
+
+                    if (engine.isPlaying) {
+                        dot.className = 'status-dot w-2.5 h-2.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)] transition-all duration-300';
+                    } else {
+                        dot.className = 'status-dot w-2.5 h-2.5 rounded-full bg-amber-400 transition-all duration-300';
+                    }
+                } else {
+                    card.classList.remove('card-active');
+                    card.classList.add('card-inactive');
+                    iconBox.classList.remove('scale-105');
+                    dot.className = 'status-dot w-2.5 h-2.5 rounded-full bg-slate-600 transition-all duration-300';
+                }
+            });
+        }
+
+        /**
+         * Gestion du minuteur de sommeil avec fondu sonore progressif (fade-out)
+         */
+        function setSleepTimer(minutes) {
+            clearInterval(timerInterval);
+            engine.fadeMultiplier = 1.0;
+            engine.updateAudioParams();
+
+            // Mise à jour visuelle des boutons du minuteur
+            document.querySelectorAll('.timer-btn').forEach(btn => {
+                const btnMin = parseInt(btn.dataset.min, 10);
+                if (btnMin === minutes) {
+                    btn.classList.add('bg-indigo-500/20', 'text-indigo-300');
+                    btn.classList.remove('text-slate-400');
+                } else {
+                    btn.classList.remove('bg-indigo-500/20', 'text-indigo-300');
+                    btn.classList.add('text-slate-400');
+                }
+            });
+
+            if (minutes === 0) {
+                timerRemainingSec = 0;
+                timerDisplay.textContent = 'Off';
+                return;
+            }
+
+            timerRemainingSec = minutes * 60;
+            updateTimerDisplay();
+            showToast(`Minuteur réglé sur ${minutes} min`);
+
+            timerInterval = setInterval(() => {
+                if (!engine.isPlaying) return;
+
+                timerRemainingSec--;
+                updateTimerDisplay();
+
+                // Fondu progressif (fade-out) sur les 15 dernières secondes
+                if (timerRemainingSec <= 15 && timerRemainingSec > 0) {
+                    engine.fadeMultiplier = timerRemainingSec / 15;
+                    engine.updateAudioParams();
+                }
+
+                if (timerRemainingSec <= 0) {
+                    clearInterval(timerInterval);
+                    engine.setPlaying(false);
+                    setSleepTimer(0);
+                    syncUI();
+                    showToast('Minuteur terminé — Bonne nuit');
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const m = Math.floor(timerRemainingSec / 60);
+            const s = timerRemainingSec % 60;
+            timerDisplay.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        // Écouteurs d'événements globaux
+        btnMasterPlay.addEventListener('click', () => {
+            engine.setPlaying(!engine.isPlaying);
+            syncUI();
+        });
+
+        btnStopAll.addEventListener('click', () => {
+            engine.stopAll();
+            setSleepTimer(0);
+            syncUI();
+            showToast('Tous les sons ont été coupés');
+        });
+
+        masterVolumeSlider.addEventListener('input', (e) => {
+            const val = parseInt(e.target.value, 10);
+            masterVolLabel.textContent = `${val}%`;
+            engine.setMasterVolume(val);
+        });
+
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const key = btn.dataset.preset;
+                engine.applyPreset(key);
+                syncUI();
+                showToast(`Ambiance : ${PRESETS[key].label}`);
+            });
+        });
+
+        document.querySelectorAll('.timer-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                setSleepTimer(parseInt(btn.dataset.min, 10));
+            });
+        });
+
+        // Initialisation au chargement
+        renderCards();
+        syncUI();
+    </script>
+</body>
+</html>
